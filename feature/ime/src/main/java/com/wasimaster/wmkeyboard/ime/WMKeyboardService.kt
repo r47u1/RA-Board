@@ -924,6 +924,8 @@ import com.wasimaster.wmkeyboard.core.voice.vad.SmartTurn
 import com.wasimaster.wmkeyboard.core.voice.vad.VoiceVad
 import com.wasimaster.wmkeyboard.core.voice.vosk.VoskEngine
 import com.wasimaster.wmkeyboard.core.voice.vosk.VoskNative
+import com.wasimaster.wmkeyboard.core.voice.tinyasr.TinyAsrEngine
+import com.wasimaster.wmkeyboard.core.voice.tinyasr.TinyAsrModelStore
 import com.wasimaster.wmkeyboard.core.voice.whistle.WhistleEngine
 import com.wasimaster.wmkeyboard.core.voice.whistle.WhistleModelStore
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperScript
@@ -5117,6 +5119,9 @@ open class WMKeyboardService : InputMethodService() {
     private sealed interface OnDeviceVoice {
         data class Whisper(val model: WhisperModel) : OnDeviceVoice
         data object Whistle : OnDeviceVoice
+
+        /** Telegram TinyASR, offline Bengali. */
+        data object TinyAsr : OnDeviceVoice
 
         /**
          * A model on the ExecuTorch runtime: Asr4All (#289), decoded while it
@@ -50432,6 +50437,7 @@ open class WMKeyboardService : InputMethodService() {
     /** Whether the on-device [engine] knows every language the dictation listens for, model or not. */
     private fun voiceEngineCovers(engine: String): Boolean = when (engine) {
         VoiceChoices.WHISTLE -> whistleCoversVoice()
+        VoiceChoices.TINYASR -> tinyAsrCoversVoice()
         VoiceChoices.WHISPER -> WhisperLanguages.codeForLanguage(voiceLanguageId()) != null
         else -> EtEngine.byId(engine)?.let(::etCoversVoice) == true
     }
@@ -50922,10 +50928,12 @@ open class WMKeyboardService : InputMethodService() {
         // the system recognizer's, with no prompt: there is no model that
         // would help.
         val whistleSelected = engine == "whistle" && whistleCoversVoice()
+        // TinyASR is Bengali only; another language is the system recognizer's.
+        val tinyAsrSelected = engine == "tinyasr" && tinyAsrCoversVoice()
         // The ExecuTorch engines (Asr4All and Moonshine English, Parakeet 25
         // European languages) leave any other language the same way.
         val etSelected = EtEngine.byId(engine)?.let(::etCoversVoice) == true
-        if ((whisperSelected || whistleSelected || etSelected) && onDevice == null) {
+        if ((whisperSelected || whistleSelected || tinyAsrSelected || etSelected) && onDevice == null) {
             // An offline engine is chosen but its model is not downloaded —
             // prompt for one instead of opening the mic to no purpose.
             _uiState.update {
@@ -50956,7 +50964,8 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
         val sherpa = (onDevice as? OnDeviceVoice.Et)?.model?.engine?.onnx == true
-        val needsSpeechLibs = onDevice is OnDeviceVoice.Whisper && onDevice.model.ggml
+        val needsSpeechLibs = (onDevice is OnDeviceVoice.Whisper && onDevice.model.ggml) ||
+            onDevice == OnDeviceVoice.TinyAsr
         // Whistle's library has a gate of its own on F-Droid's build, and is
         // part of :feature:speech everywhere else ([WhistleEngine.gate]).
         if (onDevice == OnDeviceVoice.Whistle && !WhistleEngine.gate.installed) {
@@ -51390,6 +51399,9 @@ open class WMKeyboardService : InputMethodService() {
         VoiceChoices.WHISTLE -> OnDeviceVoice.Whistle.takeIf {
             whistleCoversVoice() && WhistleModelStore.isReady(filesDir)
         }
+        VoiceChoices.TINYASR -> OnDeviceVoice.TinyAsr.takeIf {
+            tinyAsrCoversVoice() && TinyAsrModelStore.isReady(filesDir)
+        }
         VoiceChoices.WHISPER -> if (!isWhisperEnabled()) {
             null
         } else {
@@ -51414,6 +51426,10 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun whistleCoversVoice(): Boolean =
         WhistleEngine.shipped && voiceLanguageIds().all { WhistleModelStore.covers(filesDir, it) }
+
+    /** TinyASR can run here and hears every language the dictation listens for (Bengali). */
+    private fun tinyAsrCoversVoice(): Boolean =
+        TinyAsrEngine.shipped && voiceLanguageIds().all { TinyAsrModelStore.supports(it) }
 
     /** [engine] can run here and transcribes every language the dictation listens for. */
     private fun etCoversVoice(engine: EtEngine): Boolean =
@@ -51571,6 +51587,7 @@ open class WMKeyboardService : InputMethodService() {
         val model = when (voice) {
             is OnDeviceVoice.Whisper -> voice.model
             OnDeviceVoice.Whistle -> return transcribeWithWhistle(pcm, languages, recognizerBias().words)
+            OnDeviceVoice.TinyAsr -> return TinyAsrEngine.transcribe(filesDir, pcm, languages.singleOrNull())
             is OnDeviceVoice.Et -> {
                 val words = liveBias(voice.model)
                 return runBlocking(liveDispatcher(voice.model.engine)) {
@@ -51755,6 +51772,9 @@ open class WMKeyboardService : InputMethodService() {
             }
             "whistle" -> OnDeviceVoice.Whistle.takeIf {
                 whistleCoversVoice() && WhistleModelStore.isReady(filesDir)
+            }
+            "tinyasr" -> OnDeviceVoice.TinyAsr.takeIf {
+                tinyAsrCoversVoice() && TinyAsrModelStore.isReady(filesDir)
             }
             else -> EtEngine.byId(choice.engine)
                 ?.takeIf(::etCoversVoice)
@@ -51947,6 +51967,10 @@ open class WMKeyboardService : InputMethodService() {
             // A damaged file throws here; transcribing says so properly.
             OnDeviceVoice.Whistle -> serviceScope.launch(Dispatchers.Default) {
                 runCatching { WhistleEngine.warm(WhistleModelStore.activeFile(filesDir)) }
+            }
+            // A damaged file throws here; transcribing says so properly.
+            OnDeviceVoice.TinyAsr -> serviceScope.launch(Dispatchers.Default) {
+                runCatching { TinyAsrEngine.warm(filesDir) }
             }
             is OnDeviceVoice.Et -> if (liveEngine(model.model.engine)) {
                 startAsr4AllStream(model.model, recorder, generation)
@@ -52209,6 +52233,7 @@ open class WMKeyboardService : InputMethodService() {
                             )
                         }
                         OnDeviceVoice.Whistle -> transcribeWithWhistle(pcm, languages, keywords)
+                        OnDeviceVoice.TinyAsr -> TinyAsrEngine.transcribe(filesDir, pcm, languages.singleOrNull())
                         is OnDeviceVoice.Et -> punctuateDictation(
                             model.model,
                             if (liveEngine(model.model.engine)) {

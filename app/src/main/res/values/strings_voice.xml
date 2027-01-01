@@ -24,6 +24,7 @@
     <string name="voice_engine_whisper_desc">Runs on your device and sends no audio anywhere. Each phrase arrives after you stop</string>
     <!-- Whistle is the model's name and is not translated. -->
     <string name="voice_engine_whistle">Offline Whistle</string>
+    <string name="voice_engine_tinyasr">Offline TinyASR (Bengali)</string>
     <string name="voice_engine_whistle_desc">One fast 17 MB model on your device for English, German, French, Spanish, Italian, Dutch and Polish. Other languages use the system recognizer</string>
     <!-- Asr4All is the model's name and is not translated. -->
     <string name="voice_engine_asr4all">Offline Asr4All</string>
@@ -392,6 +393,12 @@
     <!-- %1$s is the download size, for example "16.9 MB". -->
     <string name="voice_whistle_model_missing">Not downloaded · %1$s</string>
     <string name="voice_whistle_model_ready">Ready. No audio leaves your phone</string>
+    <!-- The TinyASR Bengali model. TinyASR and Telegram are names. -->
+    <string name="voice_tinyasr_group">TinyASR model</string>
+    <string name="voice_tinyasr_model_title">TinyASR Bengali</string>
+    <string name="voice_tinyasr_model_info">TinyASR is Telegram\'s offline speech recognition, here with its Bengali model: fast Bangla dictation with punctuation, entirely on this phone. While a layout in another language is in use, dictation uses the system recognizer instead. The model comes from Hugging Face once, is checked against a pinned SHA-256, and after that no audio leaves the phone.</string>
+    <string name="voice_tinyasr_model_missing">Not downloaded · %1$s</string>
+    <string name="voice_tinyasr_model_ready">Ready. No audio leaves your phone</string>
     <!-- #1722: how the engines that record on the phone open the microphone. -->
     <string name="voice_mic_source_title">Audio source</string>
     <string name="voice_mic_source_subtitle">How the microphone is opened for the engines that record on this phone</string>

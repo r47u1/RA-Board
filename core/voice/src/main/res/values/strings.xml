@@ -89,6 +89,7 @@
     <!-- A Whistle or whisper.cpp model arrived but is not the exact file the
          app expects. -->
     <string name="core_voice_whistle_checksum_error">The downloaded model is damaged. Download it again.</string>
+    <string name="core_voice_tinyasr_checksum_error">The downloaded TinyASR model is damaged. Download it again.</string>
 
     <!-- ================================================================== -->
     <!-- Offline voice typing failures. Shown on the voice panel.            -->

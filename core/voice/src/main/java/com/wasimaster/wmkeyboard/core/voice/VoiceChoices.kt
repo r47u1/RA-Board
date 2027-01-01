@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.core.voice
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtEngine
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtModel
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtStore
+import com.wasimaster.wmkeyboard.core.voice.tinyasr.TinyAsrEngine
+import com.wasimaster.wmkeyboard.core.voice.tinyasr.TinyAsrModelStore
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperLanguages
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperModel
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperStore
@@ -31,16 +33,19 @@ object VoiceChoices {
     const val SYSTEM = "system"
     const val WHISTLE = "whistle"
     const val WHISPER = "whisper"
+
+    /** Telegram TinyASR, offline Bengali (see TinyAsrEngine). */
+    const val TINYASR = "tinyasr"
     const val SERVER = "server"
 
     /** Gemini 3.5 Transcribe through the user's Gemini key (`GeminiTranscribe`). */
     const val GEMINI = "gemini"
 
     /** The order engines are offered in, everywhere they are listed. */
-    val ENGINE_ORDER: List<String> = listOf(SYSTEM, WHISTLE, WHISPER) + EtEngine.entries.map { it.id } + SERVER + GEMINI
+    val ENGINE_ORDER: List<String> = listOf(SYSTEM, TINYASR, WHISTLE, WHISPER) + EtEngine.entries.map { it.id } + SERVER + GEMINI
 
     /** The engines that run on the phone, in the order one stands in for a server: the quickest first. */
-    val ON_DEVICE: List<String> = listOf(WHISTLE) + EtEngine.entries.map { it.id } + WHISPER
+    val ON_DEVICE: List<String> = listOf(TINYASR, WHISTLE) + EtEngine.entries.map { it.id } + WHISPER
 
     /**
      * [ON_DEVICE] with [first] moved to the front (#1812): the order the
@@ -88,6 +93,7 @@ object VoiceChoices {
         serverConfigured = serverConfigured,
         geminiConfigured = geminiConfigured,
         whistleAnyLanguage = WhistleModelStore.hasCustom(filesDir),
+        tinyAsrReady = TinyAsrEngine.shipped && TinyAsrModelStore.isReady(filesDir),
     )
 
     /**
@@ -102,8 +108,10 @@ object VoiceChoices {
         serverConfigured: Boolean,
         geminiConfigured: Boolean = false,
         whistleAnyLanguage: Boolean = false,
+        tinyAsrReady: Boolean = false,
     ): List<VoiceChoice> = buildList {
         add(VoiceChoice(SYSTEM))
+        if (tinyAsrReady && TinyAsrModelStore.supports(languageId)) add(VoiceChoice(TINYASR))
         if (whistleReady && (whistleAnyLanguage || WhistleLanguages.supports(languageId))) add(VoiceChoice(WHISTLE))
         val code = WhisperLanguages.codeForLanguage(languageId)
         if (code != null) {

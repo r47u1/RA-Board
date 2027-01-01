@@ -1,0 +1,3 @@
+# The prebuilt archive is a binary and stays out of git; only the .so
+# built from it is committed (see README.md).
+prebuilt/

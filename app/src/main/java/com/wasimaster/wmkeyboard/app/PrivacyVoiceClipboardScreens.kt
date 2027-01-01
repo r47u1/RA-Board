@@ -401,6 +401,8 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
     }
     val whisperListed = whisperEnabled && "whisper" in engines
     val whistleListed = whistleEnabled && "whistle" in engines
+    val tinyAsrListed = com.wasimaster.wmkeyboard.core.voice.tinyasr.TinyAsrEngine.shipped &&
+        "tinyasr" in engines
     val etListed = engines.mapNotNull { com.wasimaster.wmkeyboard.core.voice.executorch.EtEngine.byId(it) }
         .filter { it.runtimeShipped }
     // The master switch (#578). Off, the rest of the screen is about something
@@ -906,12 +908,12 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
         }
         // Only the offline engines record the audio themselves, so only they
         // can have it cleaned first.
-        if (whisperListed || whistleListed || etListed.isNotEmpty()) item {
+        if (whisperListed || whistleListed || tinyAsrListed || etListed.isNotEmpty()) item {
             VoiceDenoiseSetting(repository, settings, scope)
         }
         // How those engines open the microphone (#1722); the phone's
         // recognizer opens its own and none of this reaches it.
-        val recordsItself = whisperListed || whistleListed || etListed.isNotEmpty()
+        val recordsItself = whisperListed || whistleListed || tinyAsrListed || etListed.isNotEmpty()
         item(level = SettingLevel.ADVANCED, visible = recordsItself) {
             ChoiceSetting(
                 R.string.voice_mic_source_title,

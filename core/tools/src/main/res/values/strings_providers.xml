@@ -159,6 +159,8 @@
     <string name="core_tools_provider_system_recognizer_desc">The speech recognizer that comes with the phone, usually Google\'s. Words appear as you speak.</string>
     <string name="core_tools_provider_whistle" translatable="false">Whistle</string>
     <string name="core_tools_provider_whistle_desc">A small, fast model that runs on the phone. Download it on the Voice typing page.</string>
+    <string name="core_tools_provider_tinyasr" translatable="false">TinyASR</string>
+    <string name="core_tools_provider_tinyasr_desc">Offline Bengali dictation by Telegram TinyASR. Download the model on the Voice typing page.</string>
     <string name="core_tools_provider_whisper" translatable="false">Whisper</string>
     <string name="core_tools_provider_whisper_desc">OpenAI\'s Whisper models, run on the phone. Many languages; download a model on the Voice typing page.</string>
     <string name="core_tools_provider_asr4all" translatable="false">Asr4All</string>

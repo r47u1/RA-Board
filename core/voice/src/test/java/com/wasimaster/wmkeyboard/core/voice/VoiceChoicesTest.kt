@@ -39,6 +39,29 @@ class VoiceChoicesTest {
         assertFalse(bangla.any { it.modelId == englishOnly.id })
     }
 
+    @Test fun tinyAsrIsOfferedForBanglaOnlyOnceDownloaded() {
+        val bangla = VoiceChoices.forLanguage(
+            languageId = "bn",
+            whistleReady = false,
+            whisperModels = emptyList(),
+            etModels = emptyList(),
+            serverConfigured = false,
+            tinyAsrReady = true,
+        )
+        assertEquals(listOf("system", "tinyasr"), bangla.map { it.key })
+        // Not downloaded, not offered; another language, not offered.
+        assertFalse(choices("bn").any { it.engine == "tinyasr" })
+        val english = VoiceChoices.forLanguage(
+            languageId = "en",
+            whistleReady = false,
+            whisperModels = emptyList(),
+            etModels = emptyList(),
+            serverConfigured = false,
+            tinyAsrReady = true,
+        )
+        assertFalse(english.any { it.engine == "tinyasr" })
+    }
+
     @Test fun noServerAddressNoServer() {
         assertFalse(choices("de", server = false).any { it.engine == "server" })
         assertFalse(choices("de", whistle = false).any { it.engine == "whistle" })
@@ -47,7 +70,7 @@ class VoiceChoicesTest {
 
     @Test fun thePickedEngineStandsInFirst() {
         assertEquals(VoiceChoices.ON_DEVICE, VoiceChoices.standInOrder(""))
-        assertEquals("whistle", VoiceChoices.standInOrder("").first())
+        assertEquals("tinyasr", VoiceChoices.standInOrder("").first())
         val order = VoiceChoices.standInOrder("whisper")
         assertEquals("whisper", order.first())
         assertEquals(VoiceChoices.ON_DEVICE.toSet(), order.toSet())
