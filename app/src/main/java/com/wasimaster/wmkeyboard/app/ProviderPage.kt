@@ -36,6 +36,7 @@ import com.wasimaster.wmkeyboard.core.translate.BergamotTranslator
 import com.wasimaster.wmkeyboard.core.translate.NllbTranslator
 import com.wasimaster.wmkeyboard.core.translate.OnDeviceTranslator
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtEngine
+import com.wasimaster.wmkeyboard.core.voice.tinyasr.TinyAsrEngine
 import com.wasimaster.wmkeyboard.core.voice.whistle.WhistleEngine
 import com.wasimaster.wmkeyboard.core.settings.ProviderEdits
 import com.wasimaster.wmkeyboard.core.settings.ResolvedProvider
@@ -350,6 +351,7 @@ internal fun ProviderOwnSettings(
             WhisperModelManager(repository, settings)
         }
         ProviderTypes.WHISTLE.id -> if (WhistleEngine.shipped) WhistleModelManager(settings)
+        ProviderTypes.TINYASR.id -> if (TinyAsrEngine.shipped) TinyAsrModelManager(settings)
         ProviderTypes.ASR4ALL.id, ProviderTypes.PARAKEET.id, ProviderTypes.MOONSHINE.id,
         ProviderTypes.SHERPA.id, ProviderTypes.OMNILINGUAL.id, ProviderTypes.QWEN3.id, ProviderTypes.VOSK.id,
         -> EtEngine.byId(type.id)?.takeIf { it.runtimeShipped }?.let {

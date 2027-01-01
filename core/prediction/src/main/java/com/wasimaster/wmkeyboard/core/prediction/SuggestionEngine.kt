@@ -5192,7 +5192,20 @@ class SuggestionEngine(
                     backend, composing, previousWord, previousWord2, limit, phoneticSlots, source, latinCompletions,
                 )
             }
-            if (!phoneticMixing) return nativeReadings(backend, composing, limit, previousWord, previousWord2)
+            if (!phoneticMixing) {
+                val native = nativeReadings(backend, composing, limit, previousWord, previousWord2)
+                // Bengali typed in roman letters keeps the raw English word on
+                // the strip even when English is not a secondary language, so
+                // it can be picked as-is (the BornoBit habit): pinned at the
+                // last visible slot, behind the Bangla readings, and never
+                // ahead of the word a space commits. With English mixing on,
+                // phoneticStrip already does this and more.
+                if (backend.scheme.languageId != "bn" || limit <= 1) return native
+                val literal = latinForm(composing)
+                if (literal.isEmpty() || native.any { it.equals(literal, ignoreCase = true) }) return native
+                val pin = (phoneticSlots - 1).coerceIn(1, maxOf(1, limit - 1))
+                return pinned(native, literal, pin).take(limit)
+            }
             return phoneticStrip(
                 backend, composing, previousWord, previousWord2, limit, phoneticSlots, latinCompletions,
             )

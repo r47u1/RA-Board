@@ -245,6 +245,7 @@ internal fun voiceChoiceName(engine: String, serverName: String): String =
 internal fun voiceEngineName(engine: String): String = stringResource(
     when (engine) {
         "whistle" -> R.string.ime_voice_engine_whistle
+        "tinyasr" -> R.string.ime_voice_engine_tinyasr
         "whisper" -> R.string.ime_voice_engine_whisper
         "asr4all" -> R.string.ime_voice_engine_asr4all
         "parakeet" -> R.string.ime_voice_engine_parakeet

@@ -138,6 +138,7 @@
     <string name="ime_voice_engine_more">Engine settings</string>
     <string name="ime_voice_engine_system">System</string>
     <string name="ime_voice_engine_whistle" translatable="false">Whistle</string>
+    <string name="ime_voice_engine_tinyasr" translatable="false">TinyASR</string>
     <string name="ime_voice_engine_whisper" translatable="false">Whisper</string>
     <string name="ime_voice_engine_asr4all" translatable="false">Asr4All</string>
     <string name="ime_voice_engine_parakeet" translatable="false">Parakeet</string>

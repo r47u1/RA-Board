@@ -61,6 +61,8 @@ import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperMel
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperModel
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperScript
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperStore
+import com.wasimaster.wmkeyboard.core.voice.tinyasr.TinyAsrEngine
+import com.wasimaster.wmkeyboard.core.voice.tinyasr.TinyAsrModelStore
 import com.wasimaster.wmkeyboard.core.voice.whistle.WhistleEngine
 import com.wasimaster.wmkeyboard.core.voice.whistle.WhistleModelStore
 import kotlinx.coroutines.CoroutineDispatcher
@@ -168,6 +170,7 @@ class AppDictation(
     private sealed interface Local {
         data class Whisper(val model: WhisperModel) : Local
         data object Whistle : Local
+        data object TinyAsr : Local
         data class Et(val model: EtModel) : Local
     }
 
@@ -287,6 +290,7 @@ class AppDictation(
     /** Whether the on-device [engine] knows the request's languages, model or not. */
     private fun engineCovers(engine: String): Boolean = when (engine) {
         VoiceChoices.WHISTLE -> whistleCovers()
+        VoiceChoices.TINYASR -> tinyAsrCovers()
         VoiceChoices.WHISPER -> WhisperLanguages.codeForLanguage(languageIds.first()) != null
         else -> EtEngine.byId(engine)?.let(::etCovers) == true
     }
@@ -310,6 +314,7 @@ class AppDictation(
                     )?.let { Local.Whisper(it) }
             }
             "whistle" -> Local.Whistle.takeIf { whistleCovers() && WhistleModelStore.isReady(filesDir) }
+            "tinyasr" -> Local.TinyAsr.takeIf { tinyAsrCovers() && TinyAsrModelStore.isReady(filesDir) }
             else -> EtEngine.byId(choice.engine)
                 ?.takeIf(::etCovers)
                 ?.let { engine ->
@@ -341,6 +346,7 @@ class AppDictation(
     /** [engine] on the model it would run for these languages, or null when it cannot take them. */
     private fun standIn(engine: String): Local? = when (engine) {
         VoiceChoices.WHISTLE -> Local.Whistle.takeIf { whistleCovers() && WhistleModelStore.isReady(filesDir) }
+        VoiceChoices.TINYASR -> Local.TinyAsr.takeIf { tinyAsrCovers() && TinyAsrModelStore.isReady(filesDir) }
         VoiceChoices.WHISPER -> if (!isWhisperEnabled()) {
             null
         } else {
@@ -365,6 +371,8 @@ class AppDictation(
     private fun runtimeHere(voice: Local): Boolean = when (voice) {
         is Local.Whisper -> if (voice.model.ggml) WhisperCpp.moduleReady else WhisperEngine.ready
         Local.Whistle -> WhisperCpp.moduleReady
+        // On the speech gate with Whistle; the library itself is checked by loading it.
+        Local.TinyAsr -> WhisperCpp.moduleReady && TinyAsrEngine.available
         is Local.Et -> when {
             voice.model.engine.onnx -> SherpaNative.moduleReady
             voice.model.engine == EtEngine.VOSK -> VoskNative.moduleReady
@@ -374,6 +382,9 @@ class AppDictation(
 
     private fun whistleCovers(): Boolean =
         WhistleEngine.shipped && languageIds.all { WhistleModelStore.covers(filesDir, it) }
+
+    private fun tinyAsrCovers(): Boolean =
+        TinyAsrEngine.shipped && languageIds.all { TinyAsrModelStore.supports(it) }
 
     private fun etCovers(engine: EtEngine): Boolean = engine.runtimeShipped && languageIds.all(engine::supports)
 
@@ -476,6 +487,9 @@ class AppDictation(
             }
             Local.Whistle -> scope.launch(Dispatchers.Default) {
                 runCatching { WhistleEngine.warm(WhistleModelStore.activeFile(filesDir)) }
+            }
+            Local.TinyAsr -> scope.launch(Dispatchers.Default) {
+                runCatching { TinyAsrEngine.warm(filesDir) }
             }
             is Local.Et -> if (!liveEngine(voice.model.engine)) {
                 scope.launch(EtNative.dispatcher) {
@@ -603,6 +617,9 @@ class AppDictation(
                 language = languageIds.singleOrNull(),
                 keywords = biasWords(VoiceBias.RECOGNIZER_LIMIT),
             ).trim()
+        }
+        Local.TinyAsr -> withContext(Dispatchers.Default) {
+            TinyAsrEngine.transcribe(filesDir, pcm, languageIds.singleOrNull())
         }
         is Local.Et -> {
             val text = withContext(liveDispatcher(voice.model.engine)) {

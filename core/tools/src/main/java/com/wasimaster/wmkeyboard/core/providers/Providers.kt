@@ -828,6 +828,12 @@ object ProviderTypes {
         "whistle", VOICE, R.string.core_tools_provider_whistle, R.string.core_tools_provider_whistle_desc,
         onDevice = true,
     )
+
+    /** Telegram TinyASR: offline Bengali dictation, model downloaded in-app. */
+    val TINYASR = ProviderType(
+        "tinyasr", VOICE, R.string.core_tools_provider_tinyasr, R.string.core_tools_provider_tinyasr_desc,
+        onDevice = true, freeSoftware = true,
+    )
     val WHISPER = ProviderType(
         "whisper", VOICE, R.string.core_tools_provider_whisper, R.string.core_tools_provider_whisper_desc,
         onDevice = true, freeSoftware = true,
@@ -1076,6 +1082,7 @@ object ProviderTypes {
         mapOf(
             SYSTEM_RECOGNIZER.id to ENGINE_SYSTEM,
             WHISTLE.id to "whistle",
+            TINYASR.id to "tinyasr",
             WHISPER.id to "whisper",
             ASR4ALL.id to "asr4all",
             PARAKEET.id to "parakeet",
@@ -1115,7 +1122,7 @@ object ProviderTypes {
         HOME_ASSISTANT, GOOGLE_HOME, SMARTTHINGS, HUE, OPENHAB, TUYA, SWITCHBOT,
         OCR_ON_DEVICE, OCR_ML_KIT, OCR_TESSERACT, VISION_OCR, RENS,
         ANTHROPIC, OPENAI, GEMINI, XAI, DEEPSEEK, BRAVE_ANSWERS, PRIVATEMODE, OLLAMA, LM_STUDIO, OPENAI_COMPATIBLE, ON_DEVICE_AI,
-        SYSTEM_RECOGNIZER, WHISTLE, WHISPER, ASR4ALL, PARAKEET, MOONSHINE, SHERPA, OMNILINGUAL, QWEN3, VOSK,
+        SYSTEM_RECOGNIZER, WHISTLE, TINYASR, WHISPER, ASR4ALL, PARAKEET, MOONSHINE, SHERPA, OMNILINGUAL, QWEN3, VOSK,
         TRANSCRIPTION_SERVER, GEMINI_TRANSCRIBE,
         HARPER, LANGUAGETOOL,
         ON_DEVICE_IMAGE, POLLINATIONS, AI_HORDE, OPENAI_IMAGE, GEMINI_IMAGE, XAI_IMAGE, STABILITY, BFL, RECRAFT,

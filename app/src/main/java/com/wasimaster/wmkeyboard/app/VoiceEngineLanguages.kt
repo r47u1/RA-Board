@@ -216,6 +216,7 @@ private fun voiceChoiceLabel(ref: VoiceChoiceRef): String {
 private fun voiceEngineLabel(engine: String): String = stringResource(
     when (engine) {
         "whistle" -> R.string.voice_engine_whistle
+        "tinyasr" -> R.string.voice_engine_tinyasr
         "whisper" -> R.string.voice_engine_whisper
         "asr4all" -> R.string.voice_engine_asr4all
         "parakeet" -> R.string.voice_engine_parakeet

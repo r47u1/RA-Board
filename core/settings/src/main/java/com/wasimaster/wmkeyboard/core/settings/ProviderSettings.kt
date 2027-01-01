@@ -22,6 +22,7 @@ import com.wasimaster.wmkeyboard.core.voice.sherpa.SherpaNative
 import com.wasimaster.wmkeyboard.core.voice.vosk.VoskNative
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperCpp
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperEngine
+import com.wasimaster.wmkeyboard.core.voice.tinyasr.TinyAsrEngine
 import com.wasimaster.wmkeyboard.core.voice.whistle.WhistleEngine
 
 /**
@@ -762,6 +763,8 @@ fun availableVoiceEngines(load: Boolean = true): Set<String> = buildSet {
     if (if (load) isWhisperEnabled() else WhisperEngine.AVAILABLE || WhisperCpp.listed) add("whisper")
     // No library off arm64 or where F-Droid stripped it (#548).
     if (if (load) WhistleEngine.shipped else WhistleEngine.listed) add("whistle")
+    // Telegram TinyASR: arm64 library on the speech gate, Bengali only.
+    if (TinyAsrEngine.shipped) add("tinyasr")
     // The ExecuTorch runtime behind Asr4All, Parakeet and Moonshine (#289).
     if (if (load) EtNative.shipped else EtNative.listed) {
         add("asr4all")
